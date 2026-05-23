@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WMW Reference Formatter</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ── Header ───────────────────────────────────────────────────────────── -->
+<header>
+  <a class="logo" href="/">
+    <div class="logo-dot">W</div>
+    <div class="logo-text"><span>WMW</span> Reference Formatter</div>
+  </a>
+</header>
+
+<!-- ── Main ─────────────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div class="step active">
+      <div class="step-num">1</div>
+      <div class="step-label">Enter document</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-label">Review citations</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-label">Done</div>
+    </div>
+  </div>
+
+  <!-- ── SECTION: Step 1 Form ─────────────────────────────────────────── -->
+  <div id="section-form">
+    <div class="card">
+      <div class="card-title">Format references in your Google Doc</div>
+      <div class="card-subtitle">
+        Paste a Google Docs link below. The app will detect citations,
+        validate each source against PubMed and CrossRef, sync with Zotero,
+        and produce two formatted output files.
+      </div>
+
+      <div id="form-alert" class="alert alert-error hidden"></div>
+
+      <form id="process-form" autocomplete="off">
+
+        <!-- Google Doc URL -->
+        <div class="form-group">
+          <label for="doc-url">
+            Google Docs URL
+            <span class="hint">— paste the full link from your browser</span>
+          </label>
+          <input
+            type="url"
+            id="doc-url"
+            name="doc_url"
+            placeholder="https://docs.google.com/document/d/…"
+            required
+          >
+        </div>
+
+        <!-- Citation style -->
+        <div class="form-group">
+          <label for="style-search">Citation style</label>
+          <div class="style-combo">
+            <input
+              type="text"
+              id="style-search"
+              placeholder="Search styles… e.g. APA, Vancouver, JAMA"
+              value="APA 7th edition"
+              autocomplete="off"
+            >
+            <input type="hidden" id="style-id" name="style_id" value="apa">
+            <div class="style-dropdown" id="style-dropdown"></div>
+          </div>
+        </div>
+
+        <!-- Format type + link titles -->
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0">
+            <label for="format-type">
+              Citation format
+              <span class="hint">— auto-detect recommended</span>
+            </label>
+            <select id="format-type" name="format_type">
+              <option value="auto">Auto-detect</option>
+              <option value="1">Format 1 — [R] / [R,R]</option>
+              <option value="3">Format 3 — [1] / [1,2]</option>
+              <option value="2">Format 2 — bibliography only</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0">
+            <label>Clean copy option</label>
+            <div class="toggle-row">
+              <input type="checkbox" id="link-titles" name="link_titles" checked>
+              <label for="link-titles">Hyperlink study titles to DOI/URL</label>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px">
+          <button class="btn btn-primary btn-full" type="submit" id="submit-btn">
+            Process Document
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <p class="footer-note">
+      Files are saved to the same Google Drive folder as your original document.
+    </p>
+  </div><!-- /section-form -->
+
+  <!-- ── SECTION: Loading ──────────────────────────────────────────────── -->
+  <div id="section-loading" class="hidden">
+    <div class="card" style="text-align:center; padding: 48px 32px;">
+      <div style="display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:12px;">
+        <div class="spinner" style="border-color:rgba(246,127,0,.3); border-top-color:var(--orange); width:24px; height:24px;"></div>
+        <div style="font-size:16px; font-weight:600; color:var(--navy);" id="loading-msg">Processing…</div>
+      </div>
+      <div id="progress-log" class="progress-log" style="text-align:left; max-width:360px; margin:0 auto;"></div>
+    </div>
+  </div><!-- /section-loading -->
+
+  <!-- ── SECTION: Review ───────────────────────────────────────────────── -->
+  <div id="section-review" class="hidden">
+    <div class="card">
+
+      <div class="review-header">
+        <div>
+          <div class="card-title">Review detected citations</div>
+          <div id="review-title" class="card-subtitle" style="margin-bottom:0"></div>
+        </div>
+        <div id="review-stats" class="review-stats"></div>
+      </div>
+
+      <div id="review-alert" class="alert hidden" style="margin-bottom:16px;"></div>
+
+      <div id="citation-list" class="citation-list"></div>
+
+      <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn btn-outline" id="back-btn">← Back</button>
+        <button class="btn btn-primary" id="next-btn">
+          Format &amp; Upload to Drive →
+        </button>
+      </div>
+
+    </div>
+  </div><!-- /section-review -->
+
+  <!-- ── SECTION: Success ──────────────────────────────────────────────── -->
+  <div id="section-success" class="hidden">
+    <div class="card">
+      <div id="success-content"></div>
+      <div style="margin-top:24px; text-align:center;">
+        <button class="btn btn-outline" id="start-over-btn">Process another document</button>
+      </div>
+    </div>
+  </div><!-- /section-success -->
+
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

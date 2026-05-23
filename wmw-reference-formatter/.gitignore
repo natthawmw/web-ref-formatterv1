@@ -1,0 +1,23 @@
+# Secrets & credentials — never commit these
+.env
+credentials.json
+client_secrets.json
+token.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+env/
+
+# App runtime data
+sessions/
+downloads/
+
+# OS
+.DS_Store
+Thumbs.db
